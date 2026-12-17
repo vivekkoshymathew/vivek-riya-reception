@@ -1382,9 +1382,14 @@ openButton.addEventListener('click', () => {
 
 /* SCROLL REVEAL ANIMATIONS */
 
+// Keep the original reveal animation for the rest of the page.
+// The guestbook uses a separate, more forgiving trigger because it is a
+// tall section and some mobile screens may not expose enough of it at once.
 const revealElements = document.querySelectorAll(
-  '.reveal, .family, .detail-card, .footer-name, .guestbook-inner'
+  '.reveal:not(.guestbook-inner), .family, .detail-card, .footer-name'
 );
+
+const guestbookReveal = document.querySelector('.guestbook-inner');
 
 if ('IntersectionObserver' in window) {
 
@@ -1410,11 +1415,42 @@ if ('IntersectionObserver' in window) {
     revealObserver.observe(element);
   });
 
+  // Preserve the guestbook fade-up effect, but trigger it as soon as
+  // it enters (or approaches) the visible area on smaller screens.
+  if (guestbookReveal) {
+    const guestbookObserver = new IntersectionObserver(
+      (entries, observer) => {
+
+        entries.forEach(entry => {
+
+          if (entry.isIntersecting) {
+
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+
+          }
+
+        });
+
+      },
+      {
+        threshold: 0,
+        rootMargin: '0px 0px 120px 0px'
+      }
+    );
+
+    guestbookObserver.observe(guestbookReveal);
+  }
+
 } else {
 
   revealElements.forEach(element => {
     element.classList.add('revealed');
   });
+
+  if (guestbookReveal) {
+    guestbookReveal.classList.add('revealed');
+  }
 
 }
 
